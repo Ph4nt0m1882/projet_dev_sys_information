@@ -31,8 +31,8 @@ If your commit impacts multiple files or requires different actions, use the fol
 * **Comma (`,`)**: Separates multiple files under the **same** action.
 * **Semicolon (`;`)**: Separates distinct **actions** within the same message.
 
->>> [!warning] WARNING
->>> Please Limit the distinct actions on your commit  
+> [!warning] WARNING
+> Please Limit the distinct actions on your commit  
 
 ---
 
