@@ -15,9 +15,18 @@ create-mr:
   image: registry.gitlab.com/gitlab-org/cli:latest
   variables:
     GIT_STRATEGY: none
+  before_script: [] # <--- AJOUTE CECI : Annule le before_script global pour ce job
   script:
     - glab auth login --hostname $CI_SERVER_HOST --token $GL_API_TOKEN
-    - glab mr create --source "$CI_COMMIT_REF_NAME" --target "$CI_DEFAULT_BRANCH" --title "Merge $CI_COMMIT_REF_NAME" --remove-source-branch=false --yes || echo "MR existe déjà ou erreur"
+    - >
+      if [[ "$CI_COMMIT_BRANCH" != "$CI_DEFAULT_BRANCH" ]]; then
+        glab mr create \
+          --source "$CI_COMMIT_REF_NAME" \
+          --target "$CI_DEFAULT_BRANCH" \
+          --title "Merge $CI_COMMIT_REF_NAME" \
+          --remove-source-branch=false \
+          --yes || echo "MR existe déjà ou erreur"
+      fi
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
 
