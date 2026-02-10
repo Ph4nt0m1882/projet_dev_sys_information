@@ -1,0 +1,46 @@
+image: eclipse-temurin:17-jdk-focal # Image officielle Java 17
+
+variables:
+  # Empêche Gradle de recréer les fichiers de lock à chaque fois
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+stages:
+  - build
+  - test
+
+# On met en cache le dossier .gradle pour que les builds soient rapides
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .gradle/wrapper
+    - .gradle/caches
+
+before_script:
+  - chmod +x gradlew # Donne les droits d'exécution au wrapper Gradle
+
+build-job:
+  stage: build
+  script:
+    - ./gradlew assemble
+  artifacts:
+    paths:
+      - build/libs/*.jar # Garde le résultat de la compil au besoin
+    expire_in: 1 week
+
+test-job:
+  stage: test
+  script:
+    - ./gradlew test
+  artifacts:
+    when: always
+    reports:
+      junit: build/test-results/test/TEST-*.xml
+
+# --- PARTIE FRONTEND (FLUTTER - À décommenter plus tard) ---
+# build-frontend:
+#   stage: build
+#   image: ghcr.io/cirruslabs/flutter:stable
+#   script:
+#     - cd frontend
+#     - flutter pub get
+#     - flutter build web # ou apk

@@ -5,6 +5,15 @@
 **Project IS in JAVA** :Construct a clean API backend
 Creation of a platform for playing minigame in 1v1 with score management
 
+## Project Overview
+A web-based platform featuring 1v1 mini-games designed for instant entertainment and social engagement.  
+
+**The Problem**: Addressing social downtime by providing a seamless, fast-paced gaming solution that eliminates boredom.  
+
+**Target Audience**: A cross-generational demographic, ranging from competitive youth seeking reflex-based challenges to nostalgic users looking to revisit arcade classics.  
+
+**Core Features**: The application enables real-time multiplayer interaction where two players can connect instantly via a unique session code or be paired with a random opponent through a matchmaking system.
+
 ## Objective
 
 - create Git repository
