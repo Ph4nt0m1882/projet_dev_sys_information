@@ -3,6 +3,7 @@
 ## Context
 
 **Project IS in JAVA** :Construct a clean API backend
+Creation of a platform for playing minigame in 1v1 with score management
 
 ## Objective
 
@@ -54,3 +55,5 @@ GROUP 1:
 ## Link Backlog
 
 [BACKLOG.md](BACKLOG.md)
+
+<!-- link : https://mtbinds.github.io/SI-JAVA-PROJECT-ESIEE/ -->
