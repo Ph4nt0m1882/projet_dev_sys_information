@@ -182,3 +182,63 @@ Ce document recense les 15 User Stories (US) nécessaires pour le MVP de l'appli
 - [ ] Pagination + tri
 - [ ] Docker Compose
 - [ ] CI build + tests
+
+
+
+# Issue
+
+Ce document recense l'ensemble des tâches techniques nécessaires au développement du MVP.
+**Estimation totale : ~96 heures**
+
+| ID | Prio | Phase | Titre de la Tâche | Description Technique / Critères de réalisation | Est. |
+| :--- | :---: | :--- | :--- | :--- | :---: |
+| **I-01** | P1 | 1. Infra | Initialiser le repo Git | Créer l'arborescence (src, public, docs), ajouter `.gitignore` (node_modules, .env), créer le `README.md`. | 1h |
+| **I-02** | P1 | 1. Infra | Configurer le serveur | Init projet (npm/pip), installer Framework (Express/FastAPI), configurer le Linter (ESLint/Pylint). | 2h |
+| **I-03** | P1 | 1. Infra | Modéliser la BDD (MCD) | Définir les schémas : `User` (id, email, pwd, role), `Game` (id, type), `Score` (user_id, game_id, value, date). | 2h |
+| **I-04** | P1 | 1. Infra | Scripts de migration DB | Créer les scripts SQL/NoSQL pour générer les tables. Configurer la connexion DB dans le code serveur. | 2h |
+| **I-05** | P1 | 1. Infra | API : POST /register | Validation regex email. Vérification unicité pseudo/email. Hashage MDP (bcrypt/argon2). Return 201. | 3h |
+| **I-06** | P1 | 1. Infra | API : POST /login | Vérifier user exist + compare hash. Génération Token JWT (avec expiration). Return Token. | 3h |
+| **I-07** | P1 | 1. Infra | Middleware Auth | Créer middleware qui intercepte requêtes, décode header `Authorization: Bearer`, injecte `user` dans request. | 2h |
+| **I-08** | P1 | 1. Infra | Routing Frontend | Installer Router. Définir routes: `/`, `/login`, `/register`, `/game`, `/profile`. | 2h |
+| **I-09** | P1 | 1. Infra | Page Inscription | Formulaire HTML/CSS. Gestion état (useState). Appel Axios/Fetch vers API. Gestion erreurs UI. | 3h |
+| **I-10** | P1 | 1. Infra | Page Connexion | Formulaire login. Stockage Token (LocalStorage/Cookie). Redirection vers `/game` si succès. | 2h |
+| **I-11** | P2 | 1. Infra | Persistance Session | Vérifier présence Token au chargement app. Si valide, set user context. Sinon, redirect login. | 1h |
+| **I-12** | P2 | 1. Infra | Navbar dynamique | Créer composant Nav. Afficher liens différents selon état `isLogged` (ex: Logout vs Login). | 2h |
+| **I-13** | P1 | 2. Jeu | Setup Canvas & Loop | Créer balise `<canvas>`. Implémenter `requestAnimationFrame`. Fonctions `update()` et `draw()`. | 2h |
+| **I-14** | P1 | 2. Jeu | Dessin Statique | Dessiner fond noir, ligne médiane pointillée, scores (0-0) en haut. | 1h |
+| **I-15** | P1 | 2. Jeu | Raquette Joueur | Objet `Paddle` {x, y, w, h}. EventListener `keydown`/`keyup` pour modifier `y`. Bornes terrain. | 2h |
+| **I-16** | P1 | 2. Jeu | Physique Balle | Objet `Ball` {x, y, dx, dy, radius}. Update `x+=dx`, `y+=dy`. Rebond murs haut/bas (`dy = -dy`). | 3h |
+| **I-17** | P1 | 2. Jeu | Collisions Raquettes | Détection AABB (Axis-Aligned Bounding Box) entre Balle et Rectangles Raquettes. Inverser `dx`. | 3h |
+| **I-18** | P1 | 2. Jeu | IA Facile | Raquette droite suit `ball.y` avec vitesse réduite (`speed * 0.5`) + légère latence. | 2h |
+| **I-19** | P2 | 2. Jeu | IA Difficile | Raquette droite suit `ball.y` avec vitesse max. Optionnel : calcul trajectoire prédictive. | 2h |
+| **I-20** | P1 | 2. Jeu | Points & Reset | Si `ball.x < 0` (IA marque), scoreIA++. Si `ball.x > width` (Joueur marque). Reset balle au centre. | 2h |
+| **I-21** | P1 | 2. Jeu | Timer 3 minutes | `setInterval` ou calcul delta time. Afficher décompte. Stop Loop quand timer = 0. | 1h |
+| **I-22** | P2 | 2. Jeu | Écran Game Over | Overlay fin de partie. Affiche "Victoire/Défaite". Bouton "Rejouer" (reload scene). | 1h |
+| **I-23** | P2 | 2. Jeu | Système de Pause | Flag `isPaused`. Si true, stop update() mais continue draw() avec texte "PAUSE". Key Listener "P". | 2h |
+| **I-24** | P3 | 2. Jeu | Audio FX | Charger fichiers .mp3/.wav. `audio.play()` sur collision, but, et fin de match. | 2h |
+| **I-25** | P1 | 3. User | API : POST /scores | Reçoit `{game: 'pong', score: 10}`. Récupère user ID via Token. Insert en DB. | 2h |
+| **I-26** | P1 | 3. User | Sécurité Score | Vérifier côté serveur que le score est réaliste par rapport au temps de jeu (anti-cheat basique). | 2h |
+| **I-27** | P1 | 3. User | Liaison Front-Back | À la fin du timer (Game Over), déclencher appel API `POST /scores` automatiquement. | 1h |
+| **I-28** | P2 | 3. User | API : GET /leaderboard | Query DB : `SELECT * FROM scores ORDER BY value DESC LIMIT 10`. Join avec table User pour pseudo. | 1h |
+| **I-29** | P2 | 3. User | API : GET /history | Query DB : `SELECT * FROM scores WHERE user_id = ? ORDER BY date DESC LIMIT 5`. | 1h |
+| **I-30** | P2 | 3. User | UI Tableau Scores | Composant générique pour afficher une liste de scores (HTML Table ou Flexbox Grid). | 2h |
+| **I-31** | P2 | 3. User | Leaderboard Home | Intégrer le composant UI Tableau sur la Home avec données du `GET /leaderboard`. | 1h |
+| **I-32** | P2 | 3. User | Page Profil | Fetch `/me` + `/history`. Afficher Avatar (placeholder), Pseudo, Email, et tableau historique. | 3h |
+| **I-33** | P3 | 3. User | Update Profil | Formulaire modif pseudo/avatar. API `PUT /user`. Gestion upload image ou choix avatar prédéfini. | 3h |
+| **I-34** | P3 | 3. User | Delete Account | API `DELETE /user`. Soft delete ou Hard delete. Supprimer token côté client et redirect home. | 2h |
+| **I-35** | P2 | 4. Admin | Middleware Admin | Vérifier rôle user (`role === 'admin'`) dans le Token. Bloquer accès routes `/admin` sinon. | 1h |
+| **I-36** | P2 | 4. Admin | Layout Admin | Créer structure page admin (Sidebar navigation + Zone contenu). Route protégée. | 2h |
+| **I-37** | P2 | 4. Admin | API : Users List | Route `GET /admin/users`. Retourner JSON avec pagination (page, limit). | 2h |
+| **I-38** | P2 | 4. Admin | Page Users Admin | Fetch users. Afficher tableau (ID, Pseudo, Email, Role, Status). Input recherche. | 3h |
+| **I-39** | P3 | 4. Admin | API Actions Admin | `POST /admin/ban/:id` (set status=banned). `POST /admin/reset/:id` (trigger email logic). | 2h |
+| **I-40** | P3 | 4. Admin | UI Actions Admin | Ajouter boutons "Ban" et "Reset" dans le tableau users. Confirmation JS (`confirm()`). | 1h |
+| **I-41** | P3 | 4. Admin | API Stats | Agrégation DB : Count total games, Count users, Top game played. | 2h |
+| **I-42** | P3 | 4. Admin | Page Analytics | Intégrer `Chart.js` ou `Recharts`. Afficher courbe inscriptions et camembert jeux. | 3h |
+| **I-43** | P3 | 4. Admin | Feature Flipping | Table `GameConfigs`. API pour changer status `isActive`. Front masque jeu si `isActive=false`. | 1h |
+| **I-44** | P3 | 4. Admin | Encart Pub | Créer container CSS fixe (ex: 300x250). Insérer image placeholder ou script Google Ads. | 1h |
+| **I-45** | P1 | 5. DevOps | Variables Env | Configurer `.env.development` et `.env.production` (URL API, Secret Keys). | 1h |
+| **I-46** | P2 | 5. DevOps | Pipeline CI/CD | Configurer `.gitlab-ci.yml` ou GitHub Actions. Etapes : Install -> Lint -> Build. | 4h |
+| **I-47** | P2 | 5. DevOps | Staging | Configurer déploiement auto sur branche `develop` vers serveur de test (ex: Vercel/Heroku/VPS). | 2h |
+| **I-48** | P1 | 5. DevOps | Tests Manuels | Check-list : Inscription, Login, Jeu 3 min, Score sauvegardé, Admin access. | 4h |
+| **I-49** | P2 | 5. DevOps | Responsive | CSS Media Queries. Vérifier layout sur largeur 375px (Mobile). Ajuster taille Canvas. | 4h |
+| **I-50** | P3 | 5. DevOps | SEO Basic | Ajouter `<meta name="description">`, `<title>` dynamique. `robots.txt`. | 2h |
