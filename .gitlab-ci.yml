@@ -1,22 +1,36 @@
-image: eclipse-temurin:17-jdk-focal # Image officielle Java 17
+image: eclipse-temurin:17-jdk-focal
 
 variables:
-  # Empêche Gradle de recréer les fichiers de lock à chaque fois
+  # Définit le dossier de cache Gradle dans le dossier du projet pour qu'il soit bien mis en cache par GitLab
+  GRADLE_USER_HOME: ".gradle"
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
 stages:
+  - create-mr
   - build
   - test
 
-# On met en cache le dossier .gradle pour que les builds soient rapides
+create-mr:
+  stage: create-mr
+  image: registry.gitlab.com/gitlab-org/cli:latest
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - glab auth login --hostname $CI_SERVER_HOST --token $GL_API_TOKEN
+    - glab mr create --source "$CI_COMMIT_REF_NAME" --target "$CI_DEFAULT_BRANCH" --title "Merge $CI_COMMIT_REF_NAME" --remove-source-branch=false --yes || echo "MR existe déjà ou erreur"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
+
+# Configuration du cache
 cache:
-  key: "$CI_COMMIT_REF_SLUG"
+  key: "$CI_COMMIT_REF_SLUG" # Cache par branche
   paths:
     - .gradle/wrapper
     - .gradle/caches
+  policy: pull-push
 
 before_script:
-  - chmod +x gradlew # Donne les droits d'exécution au wrapper Gradle
+  - chmod +x gradlew
 
 build-job:
   stage: build
@@ -24,23 +38,29 @@ build-job:
     - ./gradlew assemble
   artifacts:
     paths:
-      - build/libs/*.jar # Garde le résultat de la compil au besoin
+      - app/build/libs/*.jar     # J'ai précisé 'app/' car c'est un projet multi-modules
+      - list/build/libs/*.jar    # Ajoute les autres modules si nécessaire
+      - utilities/build/libs/*.jar
     expire_in: 1 week
 
 test-job:
   stage: test
   script:
-    - ./gradlew test
+    - ./gradlew check # 'check' lance les tests + les vérifications de code (lint)
   artifacts:
     when: always
     reports:
-      junit: build/test-results/test/TEST-*.xml
+      junit: "**/build/test-results/test/TEST-*.xml" # Le pattern "**/" cherche dans tous les sous-dossiers (app, list, etc.)
 
-# --- PARTIE FRONTEND (FLUTTER - À décommenter plus tard) ---
+# --- PARTIE FRONTEND (FLUTTER) ---
+# Note : Assure-toi que le dossier 'frontend' existe bien à la racine quand tu décommenteras ça.
 # build-frontend:
 #   stage: build
 #   image: ghcr.io/cirruslabs/flutter:stable
 #   script:
 #     - cd frontend
 #     - flutter pub get
-#     - flutter build web # ou apk
+#     - flutter build web
+#   artifacts:
+#     paths:
+#       - frontend/build/web
