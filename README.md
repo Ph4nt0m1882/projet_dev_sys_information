@@ -3,6 +3,7 @@
 ## Context
 
 **Project IS in JAVA** :Construct a clean API backend
+Creation of a platform for playing minigame in 1v1 with score management
 
 ## Objective
 
