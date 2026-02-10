@@ -18,15 +18,14 @@ create-mr:
   before_script: []
   cache: []
   script:
-    - glab auth login --hostname $CI_SERVER_HOST --token $GL_API_TOKEN
     - >
       if [[ "$CI_COMMIT_BRANCH" != "$CI_DEFAULT_BRANCH" ]]; then
         glab mr create \
           --repo "$CI_PROJECT_PATH" \
           --source-branch "$CI_COMMIT_REF_NAME" \
           --target-branch "$CI_DEFAULT_BRANCH" \
-          --title "Merge $CI_COMMIT_REF_NAME" \
           --remove-source-branch=false \
+          --fill \
           --yes || echo "MR existe déjà ou erreur"
       fi
   rules:
