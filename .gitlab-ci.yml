@@ -13,8 +13,6 @@ stages:
 create-mr:
   stage: create-mr
   image: registry.gitlab.com/gitlab-org/cli:latest
-  variables:
-    GIT_STRATEGY: none
   before_script: []
   cache: []
   script:
