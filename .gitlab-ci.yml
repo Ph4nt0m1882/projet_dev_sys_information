@@ -16,15 +16,17 @@ create-mr:
   variables:
     GITLAB_TOKEN: $GITLAB_TOKEN # On lie la variable d'UI au job
     GITLAB_HOST: $CI_SERVER_HOST # Récupère automatiquement l'adresse (ex: gitlab.univ.fr)
-  script:
-    - glab auth login --token $GITLAB_TOKEN --hostname $GITLAB_HOST
-    - >
+script:
+    - glab auth login --token $GITLAB_TOKEN --hostname $CI_SERVER_HOST
+    - |
       if [[ "$CI_COMMIT_BRANCH" != "$CI_DEFAULT_BRANCH" ]]; then
-        glab mr create 
-          --source-branch "$CI_COMMIT_REF_NAME" 
-          --target-branch "$CI_DEFAULT_BRANCH" 
-          --fill 
-          --yes || echo "MR existe déjà ou erreur"
+        glab mr create \
+          --source-branch "$CI_COMMIT_REF_NAME" \
+          --target-branch "$CI_DEFAULT_BRANCH" \
+          --title "Draft: MR from $CI_COMMIT_REF_NAME" \
+          --description "Automated MR for project initialization" \
+          --remove-source-branch=false \
+          --yes
       fi
 
 # Configuration du cache
