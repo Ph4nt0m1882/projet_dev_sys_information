@@ -229,6 +229,6 @@ Client -> Player: Show "Game Over" Screen
 
 <!-- Placez votre image du MCD ci-dessous -->
 <div align="center">
-    <img src="path/to/mcd_image.png" alt="Modèle Conceptuel de Données" width="800"/>
+    <img src="diagrams/MCD_base.jpg" alt="Modèle Conceptuel de Données" width="800"/>
     <p><i>Figure: Modèle Conceptuel de Données (MCD)</i></p>
 </div>
