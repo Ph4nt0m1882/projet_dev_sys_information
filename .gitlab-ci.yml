@@ -11,20 +11,21 @@ stages:
   - test
 
 create-mr:
-  stage: create-mr
+  stage: .post
   image: registry.gitlab.com/gitlab-org/cli:latest
-  before_script: []
-  cache: []
+  variables:
+    GITLAB_TOKEN: $GITLAB_TOKEN
   script:
-    - >
+    - glab auth login --token $GITLAB_TOKEN --hostname $CI_SERVER_HOST
+    - |
       if [[ "$CI_COMMIT_BRANCH" != "$CI_DEFAULT_BRANCH" ]]; then
         glab mr create \
-          --repo "$CI_PROJECT_PATH" \
           --source-branch "$CI_COMMIT_REF_NAME" \
           --target-branch "$CI_DEFAULT_BRANCH" \
+          --title "Draft: MR from $CI_COMMIT_REF_NAME" \
+          --description "Automated MR for project initialization" \
           --remove-source-branch=false \
-          --fill \
-          --yes || echo "MR existe déjà ou erreur"
+          --yes || echo "La MR existe déjà"
       fi
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
