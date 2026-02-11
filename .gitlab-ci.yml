@@ -11,12 +11,11 @@ stages:
   - test
 
 create-mr:
-  stage: create-mr
+  stage: .post
   image: registry.gitlab.com/gitlab-org/cli:latest
   variables:
-    GITLAB_TOKEN: $GITLAB_TOKEN # On lie la variable d'UI au job
-    GITLAB_HOST: $CI_SERVER_HOST # Récupère automatiquement l'adresse (ex: gitlab.univ.fr)
-script:
+    GITLAB_TOKEN: $GITLAB_TOKEN
+  script:
     - glab auth login --token $GITLAB_TOKEN --hostname $CI_SERVER_HOST
     - |
       if [[ "$CI_COMMIT_BRANCH" != "$CI_DEFAULT_BRANCH" ]]; then
@@ -26,8 +25,10 @@ script:
           --title "Draft: MR from $CI_COMMIT_REF_NAME" \
           --description "Automated MR for project initialization" \
           --remove-source-branch=false \
-          --yes
+          --yes || echo "La MR existe déjà"
       fi
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
 
 # Configuration du cache
 cache:
