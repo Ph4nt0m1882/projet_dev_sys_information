@@ -1,6 +1,7 @@
 # Backlog - Projet SI Java
 # Produit - Application Mini-Jeux (MVP Pong)
 
+
 ## MVP
 
 - [ ] US-01 Init repo + Gradle + structure
@@ -184,6 +185,240 @@ Ce document recense les 15 User Stories (US) nécessaires pour le MVP de l'appli
 - [ ] CI build + tests
 
 
+## 👥 Acteurs du Système 
+
+
+
+## 📋 Table des matières
+
+1. [Vue d'ensemble](#-vue-densemble)
+2. [Acteurs internes](#-acteurs-internes)
+3. [Acteurs externes](#-acteurs-externes)
+4. [Diagramme de cas d'utilisation](#-diagramme-de-cas-dutilisation)
+5. [Matrice acteurs-objectifs-permissions](#-matrice-acteurs-objectifs-permissions)
+
+---
+
+## 🎯 Vue d'ensemble
+
+![image](https://image2url.com/r2/default/images/1770720887333-95d8bc5a-325c-4250-82ff-5e3b1bf82590.png)
+
+
+> **Note :** Le système distingue deux catégories d'acteurs : les acteurs internes (utilisateurs et staff) et les acteurs externes (partenaires commerciaux).
+
+---
+
+## 🏢 Acteurs internes
+
+### 👤 Visiteur
+
+**Statut :** Non authentifié  
+**Niveau d'accès :** Public
+
+#### Description
+Utilisateur non authentifié accédant à la plateforme afin de la découvrir. Il représente le premier point de contact avec le système.
+
+#### Caractéristiques
+- ✅ Accès limité aux pages publiques
+- ✅ Consultation des règles et de la documentation
+- ✅ Possibilité de créer un compte
+- ✅ Transition vers le rôle "Joueur" après inscription
+
+#### Objectifs principaux
+- Découvrir la plateforme et ses fonctionnalités
+- Comprendre les règles du jeu
+- S'inscrire pour accéder aux jeux
+
+---
+
+### 🎮 Joueur
+
+**Statut :** Authentifié  
+**Niveau d'accès :** Utilisateur standard
+
+#### Description
+Utilisateur authentifié accédant aux fonctionnalités de jeu et à la gestion de son compte. C'est l'acteur principal et le plus nombreux de la plateforme.
+
+#### Caractéristiques
+- ✅ Accès complet aux mini-jeux disponibles
+- ✅ Gestion autonome de son profil
+- ✅ Consultation de ses statistiques personnelles
+- ✅ Interaction avec le leaderboard global
+- ✅ Historique complet de ses parties
+
+#### Objectifs principaux
+- Jouer aux différents mini-jeux
+- Progresser et améliorer ses performances
+- Se comparer aux autres joueurs
+- Gérer son compte et ses préférences
+
+---
+
+### 🛠️ Manager
+
+**Statut :** Staff / Modérateur  
+**Niveau d'accès :** Gestion communauté
+
+#### Description
+Acteur en charge de la modération et du support des utilisateurs. Il assure le bon fonctionnement de la communauté et veille au respect des règles.
+
+#### Caractéristiques
+- ✅ Supervision des utilisateurs et de leurs activités
+- ✅ Gestion des incidents et des signalements
+- ✅ Application des sanctions (bannissement)
+- ✅ Assistance et support aux joueurs
+- ✅ Réinitialisation des mots de passe
+
+#### Objectifs principaux
+- Maintenir un environnement de jeu sain
+- Résoudre les problèmes des utilisateurs
+- Appliquer les règles de la plateforme
+- Assurer le support utilisateur
+
+---
+
+### ⚙️ Administrateur
+
+**Statut :** Super admin  
+**Niveau d'accès :** Administration complète
+
+#### Description
+Acteur responsable de l'administration fonctionnelle et technique de la plateforme. Il possède les droits les plus élevés et contrôle l'ensemble du système.
+
+#### Caractéristiques
+- ✅ Contrôle total de la plateforme
+- ✅ Gestion du catalogue de jeux (activation/désactivation)
+- ✅ Configuration de la visibilité des jeux
+- ✅ Accès aux statistiques globales et métriques
+- ✅ Configuration système avancée
+
+#### Objectifs principaux
+- Administrer techniquement la plateforme
+- Optimiser l'offre de jeux
+- Analyser les performances globales
+- Gérer la configuration système
+
+---
+
+## 🌐 Acteurs externes
+
+### 💼 Sponsor (Commercial)
+
+**Statut :** Partenaire externe  
+**Niveau d'accès :** Analytics & Publicité
+
+#### Description
+Entité externe intervenant dans la monétisation de la plateforme via la diffusion de contenus publicitaires et l'analyse de statistiques. Représente un partenaire commercial stratégique.
+
+#### Caractéristiques
+- ✅ Fourniture de contenus publicitaires
+- ✅ Accès aux métriques de diffusion
+- ✅ Analyse des performances de campagnes
+- ✅ Relation contractuelle avec la plateforme
+- ✅ Interface dédiée aux statistiques
+
+#### Objectifs principaux
+- Maximiser la visibilité de ses publicités
+- Analyser le ROI de ses campagnes
+- Optimiser ses investissements publicitaires
+- Monétiser la plateforme
+
+---
+
+## 🔄 Diagramme de cas d'utilisation
+
+![Diagramme](https://image2url.com/r2/default/images/1770719560547-b5e0f0dd-6485-4b3d-9acb-56486fe5e805.png)
+
+
+
+## 📊 Matrice acteurs-objectifs-permissions
+
+### Tableau récapitulatif
+
+| Acteur | Type | Objectifs | Permissions principales |
+|:------:|:----:|:----------|:------------------------|
+| 👤 **Visiteur** | 🏢 Interne | Découvrir la plateforme | • Landing page<br>• Règles du jeu<br>• Inscription<br>• Connexion |
+| 🎮 **Joueur** | 🏢 Interne | Jouer et suivre sa progression | • Tous les mini-jeux<br>• Leaderboard<br>• Gestion profil<br>• Historique parties<br>• Déconnexion |
+| 🛠️ **Manager** | 🏢 Interne | Gérer la communauté | • Liste utilisateurs<br>• Reset mot de passe<br>• Bannissement/Débannissement |
+| ⚙️ **Administrateur** | 🏢 Interne | Administrer la plateforme | • Gestion catalogue jeux<br>• Configuration visibilité<br>• Statistiques globales<br>• Administration système |
+| 💼 **Sponsor** | 🌐 Externe | Monétiser la plateforme | • Upload publicités<br>• Analytics détaillées<br>• Performances campagnes |
+
+### Détail des permissions par niveau
+
+#### 🔓 Niveau Public (Visiteur)
+```
+✅ Consultation pages publiques
+✅ Lecture documentation
+✅ Création de compte
+✅ Authentification
+❌ Accès aux jeux
+❌ Gestion utilisateurs
+```
+
+#### 🔐 Niveau Utilisateur (Joueur)
+```
+✅ Toutes permissions Visiteur
+✅ Accès complet aux jeux
+✅ Gestion profil personnel
+✅ Consultation statistiques personnelles
+✅ Interaction leaderboard
+❌ Actions de modération
+❌ Administration système
+```
+
+#### 🛡️ Niveau Modérateur (Manager)
+```
+✅ Toutes permissions Joueur
+✅ Vue d'ensemble utilisateurs
+✅ Gestion des comptes utilisateurs
+✅ Actions de modération
+✅ Support utilisateur
+❌ Gestion catalogue jeux
+❌ Configuration système
+```
+
+#### 👑 Niveau Administrateur
+```
+✅ Toutes permissions Manager
+✅ Gestion complète du catalogue
+✅ Configuration système
+✅ Statistiques globales
+✅ Administration technique
+✅ Contrôle total
+```
+
+#### 💼 Niveau Partenaire (Sponsor)
+```
+✅ Interface dédiée publicité
+✅ Upload contenus publicitaires
+✅ Analytics de diffusion
+✅ Métriques de performance
+❌ Accès aux jeux
+❌ Gestion utilisateurs
+❌ Administration plateforme
+```
+
+---
+
+## 📌 Compléments
+
+### Hiérarchie des rôles
+
+![image](https://image2url.com/r2/default/images/1770721008986-f06009e7-662d-428f-89ef-99fb97ef3789.png)
+
+### Notes importantes
+
+> **💡 Évolution des rôles**  
+> Un Visiteur devient Joueur après inscription. L'attribution des rôles Manager et Administrateur se fait par promotion interne.
+
+> **🔒 Sécurité**  
+> Chaque niveau hérite des permissions du niveau inférieur, avec des restrictions supplémentaires pour préserver la sécurité du système.
+
+> **🤝 Partenariats**  
+> Le rôle Sponsor est géré via des contrats commerciaux distincts et ne fait pas partie de la hiérarchie interne.
+
+
+---
 
 # Issue
 
