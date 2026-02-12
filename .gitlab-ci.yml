@@ -1,75 +1,45 @@
-image: eclipse-temurin:17-jdk-focal
-
-variables:
-  # Définit le dossier de cache Gradle dans le dossier du projet pour qu'il soit bien mis en cache par GitLab
-  GRADLE_USER_HOME: ".gradle"
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
-
 stages:
-  - create-mr
-  - build
   - test
+  - automate
 
-create-mr:
-  stage: .post
-  image: registry.gitlab.com/gitlab-org/cli:latest
-  variables:
-    GITLAB_TOKEN: $GITLAB_TOKEN
-  script:
-    - glab auth login --token $GITLAB_TOKEN --hostname $CI_SERVER_HOST
-    - |
-      if [[ "$CI_COMMIT_BRANCH" != "$CI_DEFAULT_BRANCH" ]]; then
-        glab mr create \
-          --source-branch "$CI_COMMIT_REF_NAME" \
-          --target-branch "$CI_DEFAULT_BRANCH" \
-          --title "Draft: MR from $CI_COMMIT_REF_NAME" \
-          --description "Automated MR for project initialization" \
-          --remove-source-branch=false \
-          --yes || echo "La MR existe déjà"
-      fi
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
-
-# Configuration du cache
-cache:
-  key: "$CI_COMMIT_REF_SLUG" # Cache par branche
-  paths:
-    - .gradle/wrapper
-    - .gradle/caches
-  policy: pull-push
-
-before_script:
-  - chmod +x gradlew
-
-build-job:
-  stage: build
-  script:
-    - ./gradlew assemble
-  artifacts:
-    paths:
-      - app/build/libs/*.jar     # J'ai précisé 'app/' car c'est un projet multi-modules
-      - list/build/libs/*.jar    # Ajoute les autres modules si nécessaire
-      - utilities/build/libs/*.jar
-    expire_in: 1 week
-
-test-job:
+# Étape 1 : On vérifie que le code compile et que les tests passent
+test_job:
   stage: test
+  image: eclipse-temurin:17-jdk # Utilise le JDK 17 du TP
   script:
-    - ./gradlew check # 'check' lance les tests + les vérifications de code (lint)
-  artifacts:
-    when: always
-    reports:
-      junit: "**/build/test-results/test/TEST-*.xml" # Le pattern "**/" cherche dans tous les sous-dossiers (app, list, etc.)
+    - ./gradlew clean test # Lance tes tests de workflow
+  only:
+    - /^feature\/.*$/ # S'exécute uniquement sur les branches feature/*
 
-# --- PARTIE FRONTEND (FLUTTER) ---
-# Note : Assure-toi que le dossier 'frontend' existe bien à la racine quand tu décommenteras ça.
-# build-frontend:
-#   stage: build
-#   image: ghcr.io/cirruslabs/flutter:stable
-#   script:
-#     - cd frontend
-#     - flutter pub get
-#     - flutter build web
-#   artifacts:
-#     paths:
-#       - frontend/build/web
+# Étape 2 : Création automatique de la Merge Request
+create_mr:
+  stage: automate
+  image: curlimages/curl:latest
+  script:
+    - |
+      HOST="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/merge_requests"
+      TITLE="WIP: Merge ${CI_COMMIT_REF_NAME} into develop"
+      BODY="{
+        \"source_branch\": \"${CI_COMMIT_REF_NAME}\",
+        \"target_branch\": \"develop\",
+        \"title\": \"${TITLE}\",
+        \"remove_source_branch\": true,
+        \"squash\": true
+      }"
+      
+      # Vérifier si la MR existe déjà pour ne pas en créer 50
+      LIST_MR=$(curl --header "PRIVATE-TOKEN: ${GITLAB_PRIVATE_TOKEN}" "${HOST}?state=opened&source_branch=${CI_COMMIT_REF_NAME}")
+      
+      if [ "$LIST_MR" == "[]" ]; then
+        echo "Création de la Merge Request..."
+        curl --request POST \
+          --header "PRIVATE-TOKEN: ${GITLAB_PRIVATE_TOKEN}" \
+          --header "Content-Type: application/json" \
+          --data "${BODY}" \
+          "${HOST}"
+      else
+        echo "Une Merge Request existe déjà pour cette branche."
+      fi
+  only:
+    - /^feature\/.*$/
+  needs: ["test_job"] # Ne se lance que si les tests ont réussi
