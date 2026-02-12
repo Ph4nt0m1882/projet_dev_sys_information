@@ -53,7 +53,7 @@
 
 ## Règles métier
 - **R1** : Un utilisateur banni ne peut pas se connecter.
-- **R2** : Une partie ne peut pas durer plus de 3 minutes (limite hard).
+- **R2** : Une partie ne peut pas durer plus de 3 minutes (limite hard) pour le PONG.
 - **R3** : Le score est validé uniquement si la session est terminée correctement (COMPLETED).
 - **R4** : Les managers ne peuvent pas modifier la configuration des jeux (réservé Admin).
 - **R5 (Matchmaking)** : Si un joueur cherche une partie (PvP Public) et qu'aucune n'est disponible, il peut choisir d'attendre ou de jouer contre l'IA (PvE).
