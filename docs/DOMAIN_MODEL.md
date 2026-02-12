@@ -20,7 +20,9 @@
 
 ### User
 - **Attributs** : id (UUID), email (String), pseudo (String), password (String), avatar (String), isBanned (Boolean)
-- **Règles** : Email unique, Pseudo unique.
+- **Règles** :
+    - Email unique, Pseudo unique.
+    - **Sécurité** : Le mot de passe haché ne doit jamais transiter vers le frontend. L'API doit utiliser des DTO (Data Transfer Objects) pour renvoyer les données utilisateur sans le hash.
 
 ### Game
 - **Attributs** : id (UUID), name (String), isActive (Boolean), config (JSON)
@@ -172,6 +174,7 @@ note right of Game
   No DB insert at start.
   Return signed token or
   in-memory session ID.
+  (Risque de perte de données en cas de redémarrage serveur assumé pour le MVP)
 end note
 Game --> API: Session Token (contains StartTime, Difficulty)
 deactivate Game

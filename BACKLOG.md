@@ -53,6 +53,8 @@ Ce document recense les 15 User Stories (US) nécessaires pour le MVP de l'appli
 **Je veux** pouvoir figer la partie,
 **Afin de** gérer une interruption imprévue.
 
+**Note :** Pour le MVP, la pause n'est active que lors des parties contre l'IA (PvE).
+
 **Critères d'acceptation :**
 - [ ] L'appui sur la touche "P" ou "Espace" fige la balle et les raquettes.
 - [ ] Le compte à rebours (3 min) se fige également.
@@ -477,3 +479,12 @@ Ce document recense l'ensemble des tâches techniques nécessaires au développe
 | **I-48** | P1 | 5. DevOps | Tests Manuels | Check-list : Inscription, Login, Jeu 3 min, Score sauvegardé, Admin access. | 4h |
 | **I-49** | P2 | 5. DevOps | Responsive | CSS Media Queries. Vérifier layout sur largeur 375px (Mobile). Ajuster taille Canvas. | 4h |
 | **I-50** | P3 | 5. DevOps | SEO Basic | Ajouter `<meta name="description">`, `<title>` dynamique. `robots.txt`. | 2h |
+
+---
+
+## Definition of Done (DoD)
+
+Chaque User Story (US) doit respecter les critères suivants pour être considérée comme terminée :
+- [ ] **Tests Unitaires (TU) validés** : Chaque fonctionnalité doit être couverte par des tests unitaires passant avec succès.
+- [ ] Le code respecte les standards (Linter).
+- [ ] Les critères d'acceptation sont validés.

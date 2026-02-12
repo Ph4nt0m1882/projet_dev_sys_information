@@ -26,14 +26,14 @@ Suivant la proposition minimale alignée sur le syllabus :
 
 ### 📂 `domain` (Le Cœur)
 C'est le package le plus critique, indépendant de tout framework (pas de Spring).
-* **model** : Entités métier principales (User, Project, Task, Comment).
-* **enums** : Énumérations pour les statuts et rôles (TaskStatus, Role).
+* **model** : Entités métier principales (User, Game, Score, GameSession).
+* **enums** : Énumérations pour les statuts et rôles (GameStatus, Role).
 * **valueobject** : Objets de valeur métier (ex: Email).
 * **exception** : Exceptions métier spécifiques.
 
 ### 📂 `application` (L'Orchestration)
 Elle contient la logique de pilotage des cas d'usage.
-* **service** : Orchestration des flux métier (ex: `CreateTaskService`).
+* **service** : Orchestration des flux métier (ex: `CreateGameService`).
 * **port** : Interfaces pour l'inversion de dépendance.
 
 ### 📂 `api` (Le Point d'Entrée)
