@@ -42,4 +42,4 @@ create_mr:
       fi
   only:
     - /^feature\/.*$/
-  needs: ["test_job"] # Ne se lance que si les tests ont réussi
+  needs: ["test_job"]
