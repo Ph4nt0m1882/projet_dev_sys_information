@@ -1,430 +1,64 @@
-# DOMAIN_MODEL
-
-# 📚 Modèle de Domaine – Application Mini-Jeux
-
----
-
-# 1️⃣ Acteurs & Cas d’usage (Résumé)
-
-## 🎭 Acteurs
-
-### 👤 Visiteur
-- S’inscrire
-- Se connecter
-- Consulter les règles
-
-### 🎮 Joueur (authentifié)
-- Lancer une partie
-- Choisir mode solo ou multijoueur
-- Rejoindre une session
-- Mettre en pause
-- Consulter leaderboard
-- Voir historique
-- Modifier profil
-- Supprimer compte
-
-### 🛠️ Manager
-- Lister utilisateurs
-- Bannir / débannir
-- Réinitialiser mot de passe
-
-### ⚙️ Administrateur
-- Activer / désactiver un jeu
-- Configurer nombre maximal de joueurs
-- Configurer durée maximale
-- Consulter statistiques globales
-
-### 💼 Sponsor
-- Fournir des publicités
-- Consulter analytics
-
----
-
-# 2️⃣ Liste des entités
-
-- **User**
-- **UserStats**
-- **Game**
-- **GameSession**
-- **SessionPlayer**
-- **Score**
-- **Bonus**
-- **UserBonus**
-
----
-
-# 3️⃣ Attributs & Types
-
----
-
-## 👤 User
-
-| Attribut | Type | Contraintes |
-|----------|------|------------|
-| id | UUID | PK |
-| pseudo | VARCHAR(50) | UNIQUE, NOT NULL |
-| email | VARCHAR(255) | UNIQUE, NOT NULL |
-| password_hash | VARCHAR(255) | NOT NULL |
-| role | ENUM('PLAYER','MANAGER','ADMIN') | DEFAULT 'PLAYER' |
-| isBanned | BOOLEAN | DEFAULT TRUE |
-| image | VARCHAR(255) | NULL |
-| created_at | TIMESTAMP | NOT NULL |
-| last_login | TIMESTAMP | NULL |
-
----
-
-## 📊 UserStats
-
-| Attribut | Type | Contraintes |
-|----------|------|------------|
-| id | UUID | PK |
-| user_id | UUID | FK → User (UNIQUE) |
-| total_games | INT | DEFAULT 0 |
-| total_score | INT | DEFAULT 0 |
-| updated_at | TIMESTAMP | |
-
-Relation 1–1 avec User.
-
----
-
-## 🎮 Game
-
-| Attribut | Type | Contraintes |
-|----------|------|------------|
-| id | UUID | PK |
-| name | VARCHAR(100) | NOT NULL |
-| description | TEXT | |
-| is_active | BOOLEAN | DEFAULT TRUE |
-| nombre_joueur_max | INT | NOT NULL |
-| duree_max_secondes | INT | NOT NULL |
-| created_at | TIMESTAMP | |
-
-### 🔹 Rôle des attributs
-
-- `nombre_joueur_max` → nombre maximal de joueurs par session
-- `duree_max_secondes` → durée maximale d’une session pour ce jeu
-
-Exemple :
-- Pong → 180 secondes
-- SpeedGame → 60 secondes
-- BattleGame → 900 secondes
-
----
-
-## 🎯 GameSession
-
-| Attribut | Type | Contraintes |
-|----------|------|------------|
-| id | UUID | PK |
-| game_id | UUID | FK → Game |
-| started_at | TIMESTAMP | |
-| ended_at | TIMESTAMP | |
-| status | ENUM('WAITING','PAUSED','RUNNING','COMPLETED','ABORTED') | |
-| adversaire_ia | BOOLEAN | DEFAULT TRUE |
-
-### 🔹 Fonctionnement
-
-- `adversaire_ia = true` → mode solo
-- `adversaire_ia = false` → mode multijoueur
-
----
-
-## 🔗 SessionPlayer (Association N–N)
-
-| Attribut | Type | Contraintes |
-|----------|------|------------|
-| session_id | UUID | FK → GameSession |
-| user_id | UUID | FK → User |
-| joined_at | TIMESTAMP | |
-| is_winner | BOOLEAN | |
-| score_temp | INT | |
-
-**PK composite : (session_id, user_id)**
-
-Permet :
-- Plusieurs joueurs par session
-- Un joueur dans plusieurs sessions
-- Identifier le gagnant
-
----
-
-## 🏆 Score
-
-| Attribut | Type |
-|----------|------|
-| id | UUID |
-| game_id | UUID (FK → Game) |
-| user_id | UUID (FK → User) |
-| score | INT |
-| achieved_at | TIMESTAMP |
-
-Le score est lié à :
-- un joueur
-- une session
-
----
-
-## 🎁 Bonus
-
-| Attribut | Type |
-|----------|------|
-| id | UUID |
-| game_id | UUID (FK) |
-| description | VARCHAR(255) |
-
----
-
-## 🔗 UserBonus
-
-| Attribut | Type |
-|----------|------|
-| user_id | UUID (FK) |
-| bonus_id | UUID (FK) |
-| granted_at | TIMESTAMP |
-
-PK composite : (user_id, bonus_id)
-
----
-
-# 4️⃣ Relations & Cardinalités
-
----
-
-## User — UserStats
-(1,1) — (1,1)
-
----
-
-## User — GameSession
-Relation N–N via **SessionPlayer**
-
-- Un User peut participer à 0..N sessions
-- Une GameSession contient 1..N users
-
----
-
-## Game — GameSession
-(1,1) — (0,N)
-
-- Un Game peut avoir plusieurs sessions
-- Une session appartient à un seul jeu
-
----
-
-## Game— Score
-(1,N)
-
-- Un jeu contient 1..N scores
-- Un score appartient à un jeu
-
----
-
-## User — Score
-(1,N)
-
-- Un user peut avoir plusieurs scores
-- Un score appartient à un user
-
----
-
-## Game — Bonus
-(1,N)
-
----
-
-## User — Bonus
-Relation N–N via UserBonus
-
----
-
-# 5️⃣ Règles Métier
-
----
-
-## 🎮 Gestion des Sessions
-
-### Mode Solo
-- `adversaire_ia = true`
-- Maximum 1 joueur humain
-- L’IA occupe le second slot
-
-### Mode Multijoueur
-- `adversaire_ia = false`
-- Nombre de joueurs ≤ `Game.nombre_joueur_max`
-- La session démarre quand conditions atteintes
-- La session status = `Waiting` jusqu'à ce qu'elle démarre
-
----
-
-## ⏱️ Durée des parties
-
-- La durée maximale dépend du jeu :
-  `Game.duree_max_secondes`
-- Une session passe automatiquement en `FINISHED` si :
-  - Temps écoulé ≥ `Game.duree_max_secondes`
-  - OU condition de victoire spécifique atteinte
-
----
-
-## ⚠️ Invariants
-
-- Une session ne peut pas dépasser `Game.nombre_joueur_max`
-- Une session RUNNING ne peut plus accepter de joueurs
-- Une session FINISHED doit avoir :
-  - `ended_at NOT NULL`
-  - Durée ≤ `Game.duree_max_secondes`
-- Un joueur ne peut pas rejoindre deux sessions RUNNING du même jeu simultanément
-
----
-
-## 🏆 Score
-
-- Score ≥ 0
-- Un score doit correspondre à un joueur inscrit dans la session
-- Anti-cheat : score cohérent avec :
-  - durée réelle
-  - durée max du jeu
-
----
-
-## 🔐 Sécurité
-
-- Email unique
-- Username unique
-- JWT (Token) obligatoire pour rejoindre session
-- User `active = false` interdit de session
-
----
-
-## ⚙️ Administration
-
-- Seul ADMIN peut modifier :
-  - `nombre_joueur_max`
-  - `duree_max_secondes`
-  - `is_active`
-- MANAGER ou ADMIN peut bannir
-
----
-
-# 6️⃣ Diagramme de classes – Mermaid
-
-```mermaid
-classDiagram
-
-%% =========================
-%% ENTITES PRINCIPALES
-%% =========================
-
-class User {
-  UUID id
-  String username
-  String email
-  String password_hash
-  Role role
-  Boolean active
-  String image
-  Timestamp created_at
-  Timestamp last_login
-}
-
-class UserStats {
-  UUID id
-  UUID user_id
-  int total_games
-  int total_score
-  Timestamp updated_at
-}
-
-class Game {
-  UUID id
-  String name
-  String description
-  Boolean is_active
-  int nombre_joueur_max
-  int duree_max_secondes
-  Timestamp created_at
-}
-
-class GameSession {
-  UUID id
-  UUID game_id
-  Timestamp started_at
-  Timestamp ended_at
-  SessionStatus status
-  Boolean adversaire_ia
-}
-
-class SessionPlayer {
-  UUID session_id
-  UUID user_id
-  Timestamp joined_at
-  Boolean is_winner
-}
-
-class Score {
-  UUID id
-  UUID session_id
-  UUID user_id
-  int score
-  Timestamp achieved_at
-}
-
-class Bonus {
-  UUID id
-  UUID game_id
-  String description
-}
-
-class UserBonus {
-  UUID user_id
-  UUID bonus_id
-  Timestamp granted_at
-}
-
-%% =========================
-%% ENUMS
-%% =========================
-
-class Role {
-  <<enumeration>>
-  PLAYER
-  MANAGER
-  ADMIN
-}
-
-class SessionStatus {
-  <<enumeration>>
-  WAITING
-  RUNNING
-  FINISHED
-  CANCELLED
-}
-
-%% =========================
-%% RELATIONS
-%% =========================
-
-User "1" -- "1" UserStats : possède
-
-User "1" -- "0..*" SessionPlayer : participe
-GameSession "1" -- "1..*" SessionPlayer : contient
-
-Game "1" -- "0..*" GameSession : génère
-
-GameSession "1" -- "1..*" Score : produit
-User "1" -- "0..*" Score : obtient
-
-Game "1" -- "0..*" Bonus : propose
-User "1" -- "0..*" UserBonus : reçoit
-Bonus "1" -- "0..*" UserBonus : attribué
-
-SessionPlayer "1" --> "1" User
-SessionPlayer "1" --> "1" GameSession
-
-Score "1" --> "1" GameSession
-Score "1" --> "1" User
-```
-# Diagramme de Classes
+# Domain Model - Projet SI
+
+## Acteurs
+- **Visiteur** : Utilisateur non connecté, découvre la plateforme.
+- **Joueur** : Utilisateur connecté, joue et suit sa progression.
+- **Manager** : Modérateur, gère les utilisateurs.
+- **Administrateur** : Super-utilisateur, gère la configuration globale.
+- **Sponsor** : Partenaire externe pour la publicité.
+
+## Cas d’usage (résumé)
+- **UC-01 Jouer au Pong (PvE)** : Lancer une partie contre l'IA si aucun joueur n'est disponible.
+- **UC-01b Jouer au Pong (PvP)** : Rejoindre une partie via un code ou via matchmaking automatique.
+- **UC-02 S'inscrire** : Création de compte avec email/pseudo unique.
+- **UC-03 Se connecter** : Authentification sécurisée pour accéder au profil.
+- **UC-04 Consulter Leaderboard** : Voir les 10 meilleurs scores.
+- **UC-05 Gérer Profil** : Modifier pseudo/avatar, voir historique, supprimer compte.
+- **UC-06 Administration** : Bannir utilisateur, Activer/Désactiver jeux.
+
+## Entités
+
+### User
+- **Attributs** : id (UUID), email (String), pseudo (String), password (String), avatar (String), isBanned (Boolean)
+- **Règles** :
+    - Email unique, Pseudo unique.
+    - **Sécurité** : Le mot de passe haché ne doit jamais transiter vers le frontend. L'API doit utiliser des DTO (Data Transfer Objects) pour renvoyer les données utilisateur sans le hash.
+
+### Game
+- **Attributs** : id (UUID), name (String), isActive (Boolean), config (JSON)
+- **Règles** : Un seul jeu "Pong" actif pour le MVP.
+
+### GameSession
+- **Attributs** : id (UUID), accessCode (String, Optionnel), mode (GameMode), startedAt (DateTime), endedAt (DateTime), scorePlayer1 (Int), scorePlayer2 (Int), difficulty (String)
+- **Règles** :
+    - En mode **PvP**, attend un second joueur (`WAITING_FOR_PLAYER`) avant de passer `IN_PROGRESS`.
+    - Si un code est fourni, la partie est privée. Sinon, publique (matchmaking).
+    - Durée max 3 minutes.
+
+### Score
+- **Attributs** : id (UUID), value (Int), recordedAt (DateTime)
+- **Règles** : Positif uniquement. En PvP, deux scores peuvent être générés (un par joueur).
+
+## Relations (cardinalités)
+- User 1..N GameSession (Un joueur joue plusieurs parties, soit en P1 soit en P2)
+- User 1..N Score (Un joueur a plusieurs scores)
+- Game 1..N GameSession (Un jeu a plusieurs sessions)
+- GameSession 0..2 Score (Une session *terminée* produit un score pour chaque participant humain)
+
+## Enums
+- **Role** : VISITOR, PLAYER, MANAGER, ADMIN
+- **GameStatus** : WAITING_FOR_PLAYER, IN_PROGRESS, COMPLETED, ABORTED, PAUSED
+- **GameMode** : PVE (Contre IA), PVP (Contre Joueur)
+- **Difficulty** : EASY, HARD
+
+## Règles métier
+- **R1** : Un utilisateur banni ne peut pas se connecter.
+- **R2** : Une partie ne peut pas durer plus de 3 minutes (limite hard) pour le PONG.
+- **R3** : Le score est validé uniquement si la session est terminée correctement (COMPLETED).
+- **R4** : Les managers ne peuvent pas modifier la configuration des jeux (réservé Admin).
+- **R5 (Matchmaking)** : Si un joueur cherche une partie (PvP Public) et qu'aucune n'est disponible, il peut choisir d'attendre ou de jouer contre l'IA (PvE).
+
+## Diagramme de Classes
 
 ```plantuml
 @startuml
@@ -442,7 +76,7 @@ package "com.pong.domain.model" {
     }
 
     enum GameStatus {
-        WAITING
+        WAITING_FOR_PLAYER
         IN_PROGRESS
         COMPLETED
         ABORTED
@@ -517,7 +151,7 @@ GameSession .. GameMode
 
 ```
 
-# Diagramme de Séquence (Game Flow)
+## Diagramme de Séquence (Game Flow)
 
 Ce diagramme illustre le flux d'une partie. Notez que l'enregistrement en base ne se fait qu'à la fin pour optimiser les performances.
 
