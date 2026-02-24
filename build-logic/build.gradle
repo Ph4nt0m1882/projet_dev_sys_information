@@ -13,3 +13,11 @@ repositories {
     // Use the plugin portal to apply community plugins in convention plugins.
     gradlePluginPortal()
 }
+
+dependencies {
+    // Cette ligne remplace le bloc XML de Maven
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    
+    // Tu as probablement d'autres dépendances par défaut ici, comme :
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
