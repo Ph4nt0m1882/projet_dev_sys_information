@@ -1,0 +1,85 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam monochrome true
+hide circle
+
+package "com.pong.domain.model" {
+
+    enum Role {
+        VISITOR
+        PLAYER
+        MANAGER
+        ADMIN
+    }
+
+    enum GameStatus {
+        WAITING_FOR_PLAYER
+        IN_PROGRESS
+        COMPLETED
+        ABORTED
+        PAUSED
+    }
+
+    enum GameMode {
+        PVE
+        PVP
+    }
+
+    class User {
+        - UUID id
+        - String email
+        - String pseudo
+        - String passwordHash
+        - String avatarUrl
+        - Role role
+        - Boolean isBanned
+        + register()
+        + login()
+        + updateProfile()
+    }
+
+    class Game {
+        - UUID id
+        - String name
+        - Boolean isActive
+        - String config
+        + activate()
+        + deactivate()
+    }
+
+    class GameSession {
+        - UUID id
+        - String accessCode
+        - GameMode mode
+        - DateTime startedAt
+        - DateTime endedAt
+        - Integer durationSeconds
+        - String difficulty
+        - Integer scorePlayer1
+        - Integer scorePlayer2
+        - GameStatus status
+        + createPvE()
+        + createPvP(accessCode?)
+        + join(User player)
+        + end()
+    }
+
+    class Score {
+        - UUID id
+        - Integer value
+        - DateTime recordedAt
+    }
+}
+
+User "1" --> "0..*" GameSession : plays as P1 >
+User "0..1" --> "0..*" GameSession : plays as P2 >
+Game "1" --> "0..*" GameSession : defines >
+User "1" --> "0..*" Score : owns >
+Game "1" --> "0..*" Score : associated to >
+GameSession "1" --> "0..2" Score : generates >
+
+User .. Role
+GameSession .. GameStatus
+GameSession .. GameMode
+
+@enduml

@@ -1,0 +1,69 @@
+@startuml
+skinparam monochrome true
+actor Player
+participant "Client (Frontend)" as Client
+participant "API Gateway" as API
+participant "Game Service" as Game
+database "Database" as DB
+
+== Game Initialization ==
+Player -> Client: Clicks "Play (PvIA)"
+Client -> API: POST /api/games/session
+activate API
+API -> Game: Create Session
+activate Game
+note right of Game
+  No DB insert at start.
+  Return signed token or
+  in-memory session ID.
+end note
+Game --> API: Session Token (contains StartTime, Difficulty)
+deactivate Game
+API --> Client: 201 Created (Token)
+deactivate API
+
+== Game Loop (Frontend) ==
+Client -> Client: Start Game Loop
+loop every frame (60fps)
+    Client -> Client: Update Physics (Ball, Paddles)
+    Client -> Client: Draw Scene
+    alt Game Over Condition
+        Client -> Client: Stop Loop
+    end
+end
+Player -> Client: Controls Paddle (Input)
+
+== End of Game ==
+Client -> API: POST /api/games/scores
+activate API
+note right of Client
+  Payload: {
+    token: JWT,
+    scorePlayer: 11,
+    scoreAI: 5,
+    duration: 124s
+  }
+end note
+
+API -> Game: Submit Score
+activate Game
+Game -> Game: Verify Token & Calculate Duration
+alt Validation Success
+    Game -> DB: INSERT INTO game_sessions (user, scores, duration, dates, status=COMPLETED)
+    activate DB
+    DB --> Game: OK
+    deactivate DB
+    Game -> DB: INSERT INTO scores
+    activate DB
+    DB --> Game: OK
+    deactivate DB
+    Game --> API: Score Saved
+else Validation Failed
+    Game --> API: Error (Invalid/Cheating)
+end
+
+deactivate Game
+API --> Client: 200 OK (Leaderboard Updated)
+deactivate API
+Client -> Player: Show "Game Over" Screen
+@enduml
