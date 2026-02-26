@@ -1,0 +1,32 @@
+# Configuration du serveur web
+server:
+  port: 8080
+
+# Configuration globale Spring
+spring:
+  application:
+    name: Online-mini-game_dev
+
+  # Configuration de la base de données PostgreSQL
+  datasource:
+    url: jdbc:postgresql://localhost:5433/game_management-dev
+    username: root
+    password: g@m3_m@n@g3m3nt_DB-dev
+    driver-class-name: org.postgresql.Driver
+
+  # Configuration de JPA / Hibernate
+  jpa:
+    hibernate:
+      ddl-auto: update       # Met à jour la structure de la BDD selon vos entités Java (idéal en mode dev)
+    show-sql: true           # Affiche les requêtes SQL exécutées dans la console
+    properties:
+      hibernate:
+        format_sql: true     # Formate le SQL dans la console pour le rendre lisible
+        dialect: org.hibernate.dialect.PostgreSQLDialect # Optimise les requêtes pour Postgres
+
+# Configuration des logs
+logging:
+  level:
+    root: INFO
+    # Remplacez "com.votre.package" par le nom de votre package (ex: com.monprojet.app)
+    com.votre.package: DEBUG
