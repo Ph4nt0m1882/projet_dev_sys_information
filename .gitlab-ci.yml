@@ -1,6 +1,39 @@
+include:
+  - project: 'phantomlab1/gitlab-templates'
+    file: '/slidev-deployment.yml'
+
+image: node:23
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"  # Run when a merge request is created or updated
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS  # DONT run when there's a commit to a branch AND that branch has open merge requests
+      when: never
+    - if: $CI_COMMIT_BRANCH # Run on any branch push
+
 stages:
   - test
   - automate
+  - install
+  - build
+  - deploy
+  - review
+
+cache:
+  key: 
+    files:
+      - slides_projet_dev_sys_information/package-lock.json # invalidate cache when deps change
+  paths:
+    - slides_projet_dev_sys_information/node_modules/
+    - slides_projet_dev_sys_information/.npm/
+  policy: pull-push # Downloads cache at start, uploads at end
+
+.deploy-only-main:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+deploy-slides:
+  extends: .deploy-only-main
 
 test_job:
   stage: test
@@ -41,3 +74,89 @@ create_mr:
   only:
     - /^feature\/.*$/
   needs: ["test_job"]
+
+install_deps:
+  stage: install
+  script:
+    - cd slides_projet_dev_sys_information
+    - npm ci --cache .npm --prefer-offline # uses cached packages when available
+  cache:
+    policy: push # Only upload the cache
+  artifacts:
+    paths:
+      - slides_projet_dev_sys_information/node_modules/
+    expire_in: 1 hour
+
+# Build for production (main branch)
+build:
+  stage: build
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^(main|master)$/
+  variables:
+    BASE_URL: "/"
+    NODE_OPTIONS: "--max-old-space-size=4096"
+  script:
+    - cd slides_projet_dev_sys_information
+    - npm run build -- --base $BASE_URL
+  cache:
+    policy: pull # Only download the cache
+  artifacts:
+    paths:
+      - slides_projet_dev_sys_information/dist
+
+# Build for review app (MR only)
+build_review:
+  stage: build  
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    BASE_URL: "/mr-$CI_MERGE_REQUEST_IID/"
+  script:
+    - cd slides_projet_dev_sys_information
+    - npm run build -- --base $BASE_URL
+  cache:
+    policy: pull # Only download the cache
+  artifacts:
+    paths:
+      - slides_projet_dev_sys_information/dist
+
+# Production deployment (main branch only)
+pages:
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^(main|master)$/
+  script: 
+    - echo "Deploying to GitLab Pages"
+  pages:
+    publish: slides_projet_dev_sys_information/dist
+
+# Review app deployment (MR only)
+deploy_review:
+  stage: review
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - echo "Deploying review app for MR $CI_MERGE_REQUEST_IID"
+    - mkdir -p public/mr-$CI_MERGE_REQUEST_IID
+    - cp -r slides_projet_dev_sys_information/dist/* public/mr-$CI_MERGE_REQUEST_IID/
+  pages:
+    publish: public
+    path_prefix: mr-$CI_MERGE_REQUEST_IID
+  environment:
+    name: review/mr-$CI_MERGE_REQUEST_IID
+    url: $CI_PAGES_URL
+    on_stop: stop_review
+    auto_stop_in: 1 week
+
+# Cleanup review app when MR is closed/merged
+stop_review:
+  stage: review
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+  script:
+    - echo "Cleaning up review app for MR $CI_MERGE_REQUEST_IID"
+    - rm -rf public/mr-$CI_MERGE_REQUEST_IID
+  environment:
+    name: review/mr-$CI_MERGE_REQUEST_IID
+    action: stop
