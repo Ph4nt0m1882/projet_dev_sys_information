@@ -2,16 +2,14 @@ stages:
   - test
   - automate
 
-# Étape 1 : On vérifie que le code compile et que les tests passent
 test_job:
   stage: test
-  image: eclipse-temurin:17-jdk # Utilise le JDK 17 du TP
+  image: eclipse-temurin:21-jdk
   script:
-    - ./gradlew clean test # Lance tes tests de workflow
+    - ./gradlew clean test
   only:
-    - /^feature\/.*$/ # S'exécute uniquement sur les branches feature/*
+    - /^feature\/.*$/
 
-# Étape 2 : Création automatique de la Merge Request
 create_mr:
   stage: automate
   image: curlimages/curl:latest
@@ -42,4 +40,4 @@ create_mr:
       fi
   only:
     - /^feature\/.*$/
-  needs: ["test_job"] # Ne se lance que si les tests ont réussi
+  needs: ["test_job"]
