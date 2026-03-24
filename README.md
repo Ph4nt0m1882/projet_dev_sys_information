@@ -66,3 +66,22 @@ GROUP 1:
 [BACKLOG.md](BACKLOG.md)
 
 <!-- link : https://mtbinds.github.io/SI-JAVA-PROJECT-ESIEE/ -->
+
+## 🚀 Configuration et Lancement (Spring Boot + PostgreSQL + Docker)
+
+Ce projet utilise **PostgreSQL** comme base de données, hébergée dans un conteneur **Docker** pour simplifier l'environnement de développement. 
+
+
+
+Il est important de comprendre comment les trois éléments de notre architecture interagissent :
+1. **L'Hébergement (Docker) :** Fait tourner le serveur de base de données de manière isolée sur le port `5433`.
+2. **La Communication (Gradle) :** L'application utilise le pilote JDBC PostgreSQL (`org.postgresql:postgresql` dans le `build.gradle`) pour savoir comment "parler" à la base de données.
+3. **La Configuration (`application.yml`) :** Fait le lien entre l'application et Docker en fournissant les identifiants et l'adresse de connexion.
+
+### 1. Démarrer la base de données (Docker)
+
+Assurez-vous d'avoir [Docker](https://www.docker.com/) installé. À la racine du projet, exécutez la commande suivante pour lancer l'instance PostgreSQL en arrière-plan :
+
+```bash
+docker-compose up -d
+```
