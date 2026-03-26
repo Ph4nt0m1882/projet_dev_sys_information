@@ -34,22 +34,18 @@ Une équipe de 4 personnes dédiée au succès du projet
 
 <div class="grid grid-cols-4 gap-4 mt-8">
   <div v-click class="p-4 border border-gray-300 rounded-lg bg-gray-50/10">
-    <div class="text-3xl mb-2">🧑‍💼</div>
     <div class="font-bold">Paul LEBLANC</div>
     <div class="text-sm opacity-75">Product Owner</div>
   </div>
   <div v-click class="p-4 border border-gray-300 rounded-lg bg-gray-50/10">
-    <div class="text-3xl mb-2">👨‍💻</div>
     <div class="font-bold">Aymeric BARRETO</div>
     <div class="text-sm opacity-75">Lead Developer</div>
   </div>
   <div v-click class="p-4 border border-gray-300 rounded-lg bg-gray-50/10">
-    <div class="text-3xl mb-2">👨‍💻</div>
     <div class="font-bold">Raphael BRETON</div>
     <div class="text-sm opacity-75">Développeur Back</div>
   </div>
   <div v-click class="p-4 border border-gray-300 rounded-lg bg-gray-50/10">
-    <div class="text-3xl mb-2">🕵️‍♂️</div>
     <div class="font-bold">Kanisvaran KANAGALINGAM</div>
     <div class="text-sm opacity-75">Assurance Qualité (QA)</div>
   </div>
@@ -69,7 +65,7 @@ layoutClass: gap-16
 transition: slide-left
 ---
 
-# 🎯 Le Problème & L'Opportunité
+# Le Problème & L'Opportunité
 
 Les temps morts sociaux manquent souvent d'activités engageantes, rapides et accessibles.
 
@@ -84,15 +80,15 @@ Les temps morts sociaux manquent souvent d'activités engageantes, rapides et ac
 ::right::
 
 <div v-click class="mt-8 p-6 bg-blue-500/20 border-l-4 border-blue-500 rounded">
-  <h3>Notre Solution 💡</h3>
-  <p class="mt-4">Une plateforme web de mini-jeux 1v1 qui permet une connexion instantanée pour défier ses amis ou des inconnus.</p>
+  <h3>Notre Solution </h3>
+  <p class="mt-4">Une plateforme web de mini-jeux 1v1</p>
 </div>
 
 ---
 transition: slide-up
 ---
 
-# 👥 Cible et Fonctionnalités
+# Cible et Fonctionnalités
 
 ## Pour qui ?
 Une cible très large :
@@ -100,7 +96,7 @@ Une cible très large :
 - Esprits compétitifs aimant les jeux de réflexes.
 - Nostalgiques des jeux d'arcade simples et efficaces.
 
-## Fonctionnalités MVP 🚀
+## Fonctionnalités MVP 
 <v-clicks>
 
 1. **Matchmaking & Sessions** : Génération de code unique pour inviter un ami.
@@ -116,7 +112,7 @@ class: text-center
 ---
 
 # 2. Architecture & Technologies
-**Présenté par Aymeric BARRETO (Lead Dev)**
+**Présenté par Raphael BRETON (Développeur Back)**
 
 ---
 layout: two-cols
@@ -124,7 +120,7 @@ layoutClass: gap-8
 transition: slide-left
 ---
 
-# 🛠️ Stack Technologique
+# Stack Technologique
 
 Nous avons fait le choix d'un socle robuste et moderne pour le backend.
 
@@ -138,7 +134,7 @@ Nous avons fait le choix d'un socle robuste et moderne pour le backend.
     <div><b>Spring Boot 3</b> : Rapidité de développement d'API.</div>
   </div>
   <div v-click class="flex items-center gap-4">
-    <div class="w-12 h-12 flex items-center justify-center bg-white rounded p-1"><img src="https://devicons.github.io/devicon/devicon.git/icons/gradle/gradle-plain.svg" /></div>
+    <div class="w-12 h-12 flex items-center justify-center bg-white rounded p-1"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gradle/gradle-original.svg" /></div>
     <div><b>Gradle</b> : Gestion des dépendances souple.</div>
   </div>
 </div>
@@ -160,14 +156,14 @@ Nous avons fait le choix d'un socle robuste et moderne pour le backend.
 transition: fade-out
 ---
 
-# 📐 Clean Architecture
+# Clean Architecture
 
 Nous appliquons les principes de la Clean Architecture pour découpler l'infrastructure de la logique métier (Domain).
 
 <div class="flex justify-center mt-8" v-click>
 
-```mermaid {scale: 0.9}
-graph TD
+```mermaid {scale: 0.7}
+graph LR
     A[Controllers API REST] -->|utilise| B[Services Use Cases]
     B -->|manipule| C((Domain Models))
     D[Repositories JPA/Hibernate] -.->|implémente interface de| C
@@ -191,7 +187,7 @@ class: text-center
 ---
 
 # 3. Base de Données et Déploiement
-**Présenté par Raphael BRETON (Développeur Back)**
+**Présenté par Aymeric BARRETO (Lead Dev)**
 
 ---
 layout: two-cols
@@ -199,7 +195,7 @@ layoutClass: gap-8
 transition: slide-up
 ---
 
-# 🗄️ Modèle de Données
+# Modèle de Données
 
 Conçu pour gérer plusieurs jeux, des sessions, et des joueurs uniques ou anonymes.
 
@@ -217,14 +213,7 @@ Conçu pour gérer plusieurs jeux, des sessions, et des joueurs uniques ou anony
 
 <div class="mt-4" v-click>
 
-```mermaid {scale: 0.75}
-erDiagram
-    USER ||--o{ SESSION_PLAYER : "participe via"
-    USER ||--o{ SCORE : "obtient"
-    GAME ||--o{ GAME_SESSION : "est joué dans"
-    GAME_SESSION ||--|{ SESSION_PLAYER : "contient"
-    GAME_SESSION ||--o{ SCORE : "génère"
-```
+![MCD](https://gitlab.com/phantomlab1/projet_dev_sys_information/-/raw/main/docs/diagrams/MCD_base.png)
 
 </div>
 
@@ -232,7 +221,7 @@ erDiagram
 transition: slide-left
 ---
 
-# 🐳 Environnement Docker & BDD
+# Environnement Docker & BDD
 
 Afin de simplifier l'installation pour tout développeur (et la CI), Postgres tourne sous **Docker**.
 
@@ -253,7 +242,7 @@ Afin de simplifier l'installation pour tout développeur (et la CI), Postgres to
 </div>
 
 <div v-click class="mt-12 p-4 border-l-4 border-green-500 bg-green-500/20 rounded">
-  🚀 <b>Avantage majeur :</b> Plus de problème de configuration locale. La base est identique pour tous.
+  <b>Avantage majeur :</b> Plus de problème de configuration locale. La base est identique pour tous.
 </div>
 
 ---
@@ -264,13 +253,14 @@ class: text-center
 # 4. Qualité, Tests et Workflow
 **Présenté par Kanisvaran KANAGALINGAM (QA)**
 
+
 ---
 layout: two-cols
 layoutClass: gap-8
 transition: slide-up
 ---
 
-# 🧪 Qualité et Tests (JUnit 5)
+# Qualité et Tests (JUnit 5)
 
 La fiabilité de l'API est critique pour une expérience multijoueur fluide.
 
@@ -284,9 +274,9 @@ La fiabilité de l'API est critique pour une expérience multijoueur fluide.
 
 ::right::
 
-<div class="mt-8" v-click>
+<div v-click="4">
 
-```java {all|2|4-5|7-8|all}
+```java {all|all|2|4-5|7-8|all}
 @Test
 void shouldCreateScoreSuccessfully() {
     // Arrange
@@ -307,7 +297,7 @@ void shouldCreateScoreSuccessfully() {
 transition: fade-out
 ---
 
-# 🔄 Workflow Git collaboratif
+# Workflow Git collaboratif
 
 Nous suivons le standard **GitFlow** simplifié pour assurer un code stable.
 
@@ -354,4 +344,4 @@ class: text-center
 # Merci de votre attention !
 
 Avez-vous des questions ?<br>
-Prêt pour une démonstration ? 🎮
+Prêt pour une démonstration ? 
