@@ -17,42 +17,94 @@ stages:
   - deploy
   - review
 
-test_job:
-  stage: test
-  image: eclipse-temurin:21-jdk
-  script:
-    - ./gradlew clean test
-  only:
-    - /^feature\/.*$/
+# Se déplace dans le sous-dossier avant chaque job
+before_script:
+  - cd $SLIDE_DIR
 
-create_mr:
-  stage: automate
-  image: curlimages/curl:latest
+cache:
+  key: 
+    files:
+      - $SLIDE_DIR/package-lock.json
+  paths:
+    - $SLIDE_DIR/node_modules/
+    - $SLIDE_DIR/.npm/
+  policy: pull-push
+
+install_deps:
+  stage: install
   script:
-    - |
-      HOST="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/merge_requests"
-      TITLE="WIP: Merge ${CI_COMMIT_REF_NAME} into develop"
-      BODY="{
-        \"source_branch\": \"${CI_COMMIT_REF_NAME}\",
-        \"target_branch\": \"develop\",
-        \"title\": \"${TITLE}\",
-        \"remove_source_branch\": true,
-        \"squash\": true
-      }"
-      
-      # Vérifier si la MR existe déjà pour ne pas en créer 50
-      LIST_MR=$(curl --header "PRIVATE-TOKEN: ${GITLAB_PRIVATE_TOKEN}" "${HOST}?state=opened&source_branch=${CI_COMMIT_REF_NAME}")
-      
-      if [ "$LIST_MR" == "[]" ]; then
-        echo "Création de la Merge Request..."
-        curl --request POST \
-          --header "PRIVATE-TOKEN: ${GITLAB_PRIVATE_TOKEN}" \
-          --header "Content-Type: application/json" \
-          --data "${BODY}" \
-          "${HOST}"
-      else
-        echo "Une Merge Request existe déjà pour cette branche."
-      fi
-  only:
-    - /^feature\/.*$/
-  needs: ["test_job"]
+    - npm ci --cache .npm --prefer-offline
+  cache:
+    policy: push
+  artifacts:
+    paths:
+      - $SLIDE_DIR/node_modules/
+    expire_in: 1 hour
+
+build:
+  stage: build
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^(main|master)$/
+  variables:
+    BASE_URL: "/"
+    NODE_OPTIONS: "--max-old-space-size=4096"
+  script:
+    - npm run build -- --base $BASE_URL
+  cache:
+    policy: pull
+  artifacts:
+    paths:
+      - $SLIDE_DIR/dist
+
+build_review:
+  stage: build  
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    BASE_URL: "/mr-$CI_MERGE_REQUEST_IID/"
+  script:
+    - npm run build -- --base $BASE_URL
+  cache:
+    policy: pull
+  artifacts:
+    paths:
+      - $SLIDE_DIR/dist
+
+pages:
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^(main|master)$/
+  script: 
+    - echo "Deploying to GitLab Pages"
+  # GitLab Pages cherche le dossier "public" ou le dossier spécifié à la RACINE du projet.
+  # On déplace donc le dist du sous-dossier vers la racine.
+  artifacts:
+    paths:
+      - $SLIDE_DIR/dist
+  publish: $SLIDE_DIR/dist
+
+deploy_review:
+  stage: review
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - echo "Deploying review app for MR $CI_MERGE_REQUEST_IID"
+  pages:
+    publish: $SLIDE_DIR/dist
+    path_prefix: mr-$CI_MERGE_REQUEST_IID
+  environment:
+    name: review/mr-$CI_MERGE_REQUEST_IID
+    url: $CI_PAGES_URL/mr-$CI_MERGE_REQUEST_IID/
+    on_stop: stop_review
+    auto_stop_in: 1 week
+
+stop_review:
+  stage: review
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+  script:
+    - echo "Cleaning up review app for MR $CI_MERGE_REQUEST_IID"
+  environment:
+    name: review/mr-$CI_MERGE_REQUEST_IID
+    action: stop
